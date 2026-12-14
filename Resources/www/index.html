@@ -1,0 +1,1331 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>竞价一进二宗师版 · 早盘选股工具</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", Arial, sans-serif;
+            background: linear-gradient(135deg, #0f1219 0%, #0a0c12 100%);
+            color: #eef2ff; padding: 2px; line-height: 1.5; min-height: 100vh;
+        }
+        .container { max-width: 1500px; margin: 0 auto; }
+        .hero-section { text-align: center; margin: 10px 0 5px; }
+        .dominant-title {
+            font-size: 48px; font-weight: 800;
+            background: linear-gradient(135deg, #ff4d4d, #cc0000);
+            -webkit-background-clip: text; background-clip: text; color: transparent;
+            display: inline-block; letter-spacing: 3px;
+        }
+        .title-sub {
+            font-size: 14px; color: #ffa2a2; background: rgba(0,0,0,0.4);
+            display: inline-block; padding: 2px 12px; border-radius: 20px;
+            backdrop-filter: blur(4px); margin-top: 4px; letter-spacing: 1px;
+        }
+        .alert-rule {
+            background: linear-gradient(90deg, rgba(255,60,60,0.1), rgba(200,40,40,0.05));
+            border-left: 4px solid #ff4d4d; padding: 8px 12px; border-radius: 6px;
+            margin: 8px 0; display: flex; align-items: center; justify-content: space-between;
+            flex-wrap: wrap; backdrop-filter: blur(4px); gap: 10px;
+        }
+        .rule-text { font-size: 13px; font-weight: 500; color: #ffbcbc; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .rule-text strong { color: #ff7b7b; }
+        .right-group { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+        .btn-group { display: flex; gap: 6px; flex-wrap: wrap; }
+        .tdx-export-btn {
+            background: rgba(255,70,70,0.2); border: 1px solid #ff5c5c; padding: 6px 14px;
+            border-radius: 4px; color: #fff0f0; font-weight: bold; font-size: 12px;
+            cursor: pointer; transition: all 0.2s; backdrop-filter: blur(4px);
+            display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;
+        }
+        .tdx-export-btn:hover { background: #ff3a3a; color: white; border-color: white; transform: translateY(-1px); box-shadow: 0 5px 12px rgba(255,60,60,0.3); }
+        .reset-lock-btn { background: rgba(100,130,255,0.2); border: 1px solid #5a7aff; }
+        .reset-lock-btn:hover { background: #3a6eff; }
+        .real-time-btn { background: rgba(0,200,100,0.2); border: 1px solid #00c864; }
+        .real-time-btn:hover { background: #00c864; }
+        .reset-filter-btn { background: rgba(80,140,255,0.2); border: 1px solid #5a8aff; color: #d0e0ff; }
+        .reset-filter-btn:hover { background: #4a7aff; color: white; border-color: white; transform: translateY(-1px); box-shadow: 0 5px 12px rgba(70,120,255,0.3); }
+        .lock-filter-btn { background: rgba(160,160,160,0.2); border: 1px solid #999; color: #ddd; transition: all 0.2s; }
+        .lock-filter-btn:hover { background: rgba(180,180,180,0.35); color: white; border-color: #bbb; transform: translateY(-1px); box-shadow: 0 5px 12px rgba(160,160,160,0.3); }
+        .lock-filter-btn.locked { background: rgba(255,140,40,0.25); border: 1px solid #ff8c28; color: #ffe0c0; animation: lockPulse 2s ease-in-out infinite; }
+        .lock-filter-btn.locked:hover { background: #ff7b1a; color: white; border-color: #fff; box-shadow: 0 5px 14px rgba(255,120,30,0.5); }
+        @keyframes lockPulse { 0%,100% { box-shadow: 0 0 0 0 rgba(255,140,40,0.5); } 50% { box-shadow: 0 0 0 8px rgba(255,140,40,0); } }
+        .count-select, .export-select { background: rgba(0,0,0,0.5); border: 1px solid #ff5c5c; color: #fff; padding: 6px 10px; border-radius: 4px; font-size: 12px; outline: none; cursor: pointer; }
+        .live-time { background: rgba(0,0,0,0.45); backdrop-filter: blur(4px); border-radius: 6px; padding: 6px 12px; text-align: center; border: 1px solid rgba(255,100,100,0.3); font-family: monospace; white-space: nowrap; }
+        .live-time .time-digital { font-size: 16px; font-weight: 700; color: #ffbb99; letter-spacing: 1px; }
+
+        /* 一进二模式说明面板 */
+        .mode-panel {
+            background: linear-gradient(90deg, rgba(255,140,60,0.15), rgba(200,100,40,0.08));
+            border: 1px solid rgba(255,140,60,0.5);
+            border-radius: 10px;
+            padding: 12px 16px;
+            margin: 8px 0;
+            backdrop-filter: blur(6px);
+        }
+        .mode-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: #ffaa66;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+        .mode-desc {
+            font-size: 12px;
+            color: #ccbbee;
+            line-height: 1.6;
+        }
+        .mode-desc strong {
+            color: #ffaa88;
+        }
+
+        .medal-section {
+            background: rgba(18,22,35,0.85);
+            backdrop-filter: blur(8px);
+            border-radius: 16px;
+            padding: 18px 12px;
+            border: 1px solid rgba(255,215,0,0.4);
+            margin: 12px 0;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            justify-content: space-evenly;
+        }
+        .medal-card {
+            flex: 1 1 170px;
+            min-width: 160px;
+            text-align: center;
+            padding: 14px 8px;
+            border-radius: 20px;
+            background: rgba(0, 0, 0, 0.45);
+            border: 1px solid rgba(255, 215, 0, 0.35);
+            backdrop-filter: blur(2px);
+            transition: transform 0.15s;
+            cursor: pointer;
+        }
+
+        .stock-table tbody tr:hover {
+            background: rgba(255, 215, 0, 0.2);
+        }
+
+        .medal-card:hover { transform: translateY(-3px); border-color: #ffaa44; }
+        .medal-rank {
+            font-size: 18px;
+            font-weight: 800;
+            color: #ffd966;
+            background: rgba(0,0,0,0.4);
+            display: inline-block;
+            padding: 2px 12px;
+            border-radius: 30px;
+            margin-bottom: 8px;
+            letter-spacing: 1px;
+        }
+        .medal-name-big {
+            font-size: 20px;
+            font-weight: 800;
+            color: #ffffff;
+            margin: 6px 0 2px;
+            white-space: nowrap;
+            overflow-x: auto;
+            text-overflow: ellipsis;
+        }
+        .medal-code {
+            font-size: 16px;
+            font-weight: 600;
+            color: #ffd966;
+            cursor: pointer;
+            font-family: 'Consolas', monospace;
+            margin: 4px 0;
+            background: rgba(0,0,0,0.3);
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 24px;
+        }
+        .medal-code:hover { background: #ffaa33; color: #1f1f2f; text-shadow: none; }
+        .medal-prob-big {
+            font-size: 42px;
+            font-weight: 900;
+            color: #ff8c5a;
+            line-height: 1;
+            margin: 6px 0;
+        }
+        .medal-detail {
+            font-size: 12px;
+            color: #ddd;
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+            background: rgba(0,0,0,0.3);
+            border-radius: 20px;
+            padding: 4px 8px;
+            margin-top: 4px;
+        }
+        .medal-detail span { white-space: nowrap; }
+        .medal-real-chg {
+            font-size: 14px;
+            font-weight: 700;
+            color: #ff5e5e;
+            margin-top: 6px;
+            background: rgba(0,0,0,0.4);
+            border-radius: 40px;
+            padding: 2px 6px;
+            display: inline-block;
+        }
+        .medal-real-chg.green-real { color: #00e676 !important; }
+
+        .filter-custom {
+            background: rgba(0,0,0,0.3); border: 1px solid rgba(255,100,100,0.4); border-radius: 8px;
+            padding: 12px 16px; margin: 8px 0; display: flex; flex-wrap: wrap; align-items: center;
+            gap: 16px; backdrop-filter: blur(4px); transition: border-color 0.3s;
+        }
+        .filter-custom.filter-locked { border-color: rgba(255,140,40,0.7); background: rgba(15,10,5,0.4); }
+        .filter-group { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; background: rgba(0,0,0,0.25); padding: 6px 12px; border-radius: 24px; }
+        .filter-item { display: flex; align-items: center; gap: 6px; background: rgba(20,25,45,0.7); padding: 4px 10px; border-radius: 20px; }
+        .filter-item label { font-size: 12px; color: #ffbcbc; white-space: nowrap; }
+        .filter-item input[type="checkbox"] { accent-color: #ff5c5c; margin-right: 4px; cursor: pointer; }
+        .filter-item input[type="number"] { background: rgba(0,0,0,0.6); border: 1px solid #ff7b5c; color: #fff; width: 65px; padding: 4px 6px; border-radius: 16px; text-align: center; font-size: 11px; }
+        .range-text { font-size: 11px; color: #ffccaa; margin: 0 2px; }
+        .filter-actions { display: flex; gap: 8px; margin-left: auto; flex-wrap: wrap; }
+        .lock-indicator { font-size: 10px; background: rgba(255,140,30,0.4); padding: 2px 10px; border-radius: 20px; color: #ffdd99; font-weight: bold; display: none; }
+        .filter-custom.filter-locked .lock-indicator { display: inline-block; }
+        .filter-custom.filter-locked label, 
+        .filter-custom.filter-locked .filter-item input,
+        .filter-custom.filter-locked input[type="number"] { cursor: not-allowed; opacity: 0.7; pointer-events: none; }
+
+        .stock-pool-panel { margin: 15px 0; background: rgba(10,15,28,0.85); backdrop-filter: blur(8px); border-radius: 10px; border: 1px solid rgba(255,140,140,0.3); padding: 15px 18px; }
+        .pool-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; border-bottom: 1px dashed rgba(255,120,120,0.3); padding-bottom: 10px; }
+        .pool-title { font-size: 18px; font-weight: 700; background: linear-gradient(135deg, #ffb347, #ff7e5e); -webkit-background-clip: text; background-clip: text; color: transparent; }
+        .pool-buttons { display: flex; gap: 8px; }
+        .pool-btn { background: rgba(50,65,100,0.6); border: 1px solid rgba(255,160,120,0.5); padding: 5px 14px; border-radius: 20px; font-size: 12px; cursor: pointer; transition: 0.2s; color: #ffe0e0; }
+        .pool-btn:hover { background: #ff6a3a; border-color: #fff0c0; color: white; }
+        .pool-list { max-height: 240px; overflow-y: auto; margin-top: 10px; }
+        .pool-item { display: flex; align-items: center; justify-content: space-between; background: rgba(20,28,40,0.7); margin: 6px 0; padding: 8px 12px; border-radius: 16px; border-left: 3px solid #ff8866; }
+        .pool-stock-code { font-size: 11px; color: #bbaaee; font-family: monospace; cursor: pointer; }
+        .del-single { background: rgba(220,50,50,0.6); border: none; border-radius: 20px; padding: 4px 10px; color: white; cursor: pointer; font-size: 11px; }
+        .empty-pool { text-align: center; padding: 20px; color: #ccaacc; }
+
+        .stock-table-container { background: rgba(18,22,35,0.85); backdrop-filter: blur(4px); border-radius: 8px; padding: 10px; margin: 8px 0; overflow-x: auto; }
+        .stock-table { width: 100%; border-collapse: collapse; text-align: center; min-width: 1200px; }
+        .stock-table th { padding: 10px 4px; background: rgba(255,60,60,0.15); border-bottom: 2px solid #ff4d4d; color: #ffbcbc; font-size: 12px; }
+        .stock-table td { padding: 8px 4px; border-bottom: 1px solid rgba(255,80,80,0.1); font-size: 12px; }
+        .code-click { cursor: pointer; color: #ffd700 !important; font-weight: bold; }
+        .up { color: #ff8a6f; } .down { color: #00c864; } .real-green { color: #00c864 !important; }
+        .toast-msg { position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%); background: #ff3a3a; color: white; padding: 8px 22px; border-radius: 40px; font-size: 13px; z-index: 1000; animation: fadeInOut 2.2s forwards; }
+        @keyframes fadeInOut { 0%{opacity:0;} 15%{opacity:1;} 85%{opacity:1;} 100%{opacity:0; visibility:hidden;} }
+        .footnote { text-align: center; font-size: 12px; color: #7788aa; margin-top: 20px; padding: 20px; }
+        .spinner { width: 32px; height: 32px; border: 3px solid rgba(255,80,80,0.2); border-top: 3px solid #ff5e5e; border-radius: 50%; animation: spin 0.8s linear infinite; margin: 0 auto 12px; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .flex-between { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; margin-bottom: 8px; gap: 12px; }
+        .stats-badge { background: rgba(0,0,0,0.5); border-radius: 20px; padding: 4px 12px; font-size: 12px; color: #ffcf9a; }
+        .yesterday-first { 
+            background: linear-gradient(90deg, rgba(255,100,100,0.3), rgba(200,60,60,0.15));
+            border-left: 3px solid #ff6666;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            color: #ffaaaa;
+        }
+
+        /* ===== 可收起栏目：折叠标题条 ===== */
+        .collapse-head{
+            display:flex;align-items:center;justify-content:space-between;gap:8px;
+            background:rgba(0,0,0,0.45);border:1px solid rgba(255,120,120,0.35);
+            border-radius:10px;padding:7px 12px;margin:8px 0 0;
+            cursor:pointer;font-size:12px;color:#ffc0c0;
+            user-select:none;-webkit-tap-highlight-color:transparent;
+            backdrop-filter:blur(4px);
+        }
+        .collapse-head:active{background:rgba(255,80,80,0.18);}
+        .collapse-head .ch-label{display:flex;align-items:center;gap:6px;font-weight:600;min-width:0;}
+        .collapse-head .ch-label span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+        .collapse-head .ch-tog{flex:0 0 auto;font-size:11px;color:#ff9a9a;background:rgba(255,80,80,0.14);
+            border:1px solid rgba(255,90,90,0.5);border-radius:20px;padding:2px 10px;}
+        .collapse-head.is-collapsed{border-color:rgba(255,120,120,0.25);color:#e8b0b0;}
+        .collapse-head.is-collapsed .ch-tog{color:#ffd0a0;border-color:rgba(255,170,100,0.55);background:rgba(255,150,60,0.14);}
+        .panel-hidden{display:none!important;}
+        .adjacent-collapsed{margin-top:0!important;}
+
+        /* ===== 手机适配（参照手机版参数） ===== */
+        @media (max-width: 768px){
+            html{-webkit-text-size-adjust:100%;text-size-adjust:100%;}
+            body{padding:0!important;overflow-x:hidden!important;}
+            .container{max-width:100%!important;padding:0 6px!important;}
+            button{cursor:pointer!important;touch-action:manipulation!important;}
+            select,input,textarea{font-size:14px!important;}
+            div:has(> table),.modal-body:has(table){overflow-x:auto!important;-webkit-overflow-scrolling:touch!important;}
+            .tdx-export-btn,.pool-btn{padding:10px 12px!important;min-height:40px!important;font-size:13px!important;border-radius:8px!important;}
+
+            .hero-section{margin:4px 0 2px!important;}
+            .dominant-title{font-size:24px!important;letter-spacing:1px!important;}
+            .title-sub{font-size:11px!important;padding:2px 8px!important;margin-top:2px!important;}
+            .alert-rule{padding:8px!important;gap:8px!important;border-radius:8px!important;margin:6px 0!important;flex-direction:column!important;align-items:stretch!important;}
+            .rule-text{font-size:11px!important;line-height:1.45!important;width:100%!important;}
+            .rule-text strong{display:block!important;width:100%!important;}
+            .right-group{width:100%!important;justify-content:space-between!important;gap:8px!important;flex-wrap:wrap!important;}
+            .btn-group{flex:1 1 auto!important;gap:6px!important;min-width:0!important;}
+            .alert-rule .tdx-export-btn{font-size:12px!important;padding:8px 8px!important;min-height:34px!important;white-space:normal!important;line-height:1.2!important;}
+            .live-time{padding:6px 8px!important;flex:1 1 auto!important;text-align:center!important;}
+            .live-time .time-digital{font-size:13px!important;}
+
+            div[style*="justify-content:flex-end"]{flex-wrap:wrap!important;gap:6px!important;}
+            #medalExportCount{font-size:12px!important;padding:6px 8px!important;}
+
+            .mode-panel{padding:10px!important;border-radius:10px!important;margin:6px 0!important;}
+            .mode-title{font-size:14px!important;}
+            .mode-desc{font-size:11px!important;line-height:1.5!important;}
+            .filter-custom{padding:10px!important;gap:8px!important;border-radius:10px!important;margin:6px 0!important;}
+            .filter-group{width:100%!important;gap:8px!important;padding:8px!important;border-radius:12px!important;}
+            .filter-item{flex-wrap:wrap!important;padding:5px 8px!important;}
+            .filter-item label{font-size:11px!important;}
+            .filter-item input[type="number"]{width:52px!important;font-size:13px!important;padding:6px 4px!important;border-radius:12px!important;}
+            .filter-actions{width:100%!important;margin-left:0!important;justify-content:flex-start!important;}
+
+            /* 前三名横排并列 */
+            .medal-section{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;justify-content:stretch!important;gap:6px!important;padding:10px 6px!important;margin:6px 0!important;border-radius:12px!important;}
+            .medal-card{flex:none!important;width:auto!important;min-width:0!important;max-width:none!important;padding:8px 3px!important;border-radius:12px!important;overflow:hidden!important;}
+            .medal-rank{font-size:10px!important;padding:1px 4px!important;margin-bottom:3px!important;}
+            .medal-name-big{font-size:12px!important;margin:2px 0 1px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+            .medal-code{font-size:10px!important;padding:1px 5px!important;margin:2px 0!important;border-radius:10px!important;}
+            .medal-prob-big{font-size:18px!important;margin:2px 0!important;}
+            .medal-detail{flex-direction:column!important;align-items:center!important;gap:1px!important;padding:2px 3px!important;border-radius:8px!important;flex-wrap:nowrap!important;}
+            .medal-detail span{white-space:nowrap!important;font-size:9px!important;}
+            .medal-real-chg{font-size:8px!important;margin-top:3px!important;padding:2px 3px!important;white-space:nowrap!important;}
+            .yesterday-first{font-size:9px!important;padding:1px 4px!important;margin:1px 0!important;}
+
+            .stock-pool-panel{padding:10px!important;border-radius:10px!important;margin:6px 0!important;}
+            .pool-header{gap:8px!important;padding-bottom:8px!important;margin-bottom:8px!important;}
+            .pool-title{font-size:14px!important;}
+            .pool-buttons{flex-wrap:wrap!important;gap:6px!important;}
+            .pool-item{padding:8px 10px!important;border-radius:12px!important;}
+            .pool-list{max-height:200px!important;}
+            .pool-stock-code{font-size:11px!important;}
+
+            .stock-table-container{padding:4px!important;border-radius:8px!important;margin:6px 0!important;}
+            .stock-table{min-width:720px!important;}
+            .stock-table th{font-size:11px!important;padding:6px 3px!important;white-space:nowrap;}
+            .stock-table td{font-size:11px!important;padding:6px 3px!important;line-height:1.25!important;}
+            .stock-table th:nth-child(11),.stock-table td:nth-child(11),
+            .stock-table th:nth-child(12),.stock-table td:nth-child(12){font-size:10px!important;}
+            /* 手机上隐藏“昨日状态”列（全是“昨日首板”，无区分度） */
+            .stock-table th:nth-child(4),.stock-table td:nth-child(4){display:none!important;}
+
+            .flex-between{gap:8px!important;margin:6px 0!important;}
+            .stats-badge{font-size:11px!important;padding:3px 10px!important;}
+            .footnote{font-size:10px!important;padding:12px 8px!important;line-height:1.5!important;}
+            .collapse-head{font-size:12px!important;padding:8px 12px!important;margin:6px 0 0!important;}
+        }
+
+        /* 超窄屏（小屏手机）进一步压缩 */
+        @media (max-width: 420px){
+            .dominant-title{font-size:20px!important;}
+            .stock-table{min-width:660px!important;}
+            .stock-table th,.stock-table td{font-size:10.5px!important;padding:5px 2px!important;}
+            .medal-prob-big{font-size:16px!important;}
+            .filter-item input[type="number"]{width:46px!important;}
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+</head>
+<body>
+<div class="container">
+    <div class="hero-section">
+        <span class="dominant-title">竞价一进二宗师版</span><br>
+        <span class="title-sub">主板昨日首板筛选 · 今日一进二竞价评分 | 专注首板接力</span>
+    </div>
+    <div class="alert-rule">
+        <div class="rule-text"><i class="fa fa-clock-o"></i> <strong>9:30前可重新选股 · 9:30后仅更新实时涨幅 | 仅显示昨日首板股票 · 交流Q273977799</strong></div>
+        <div class="right-group">
+            <div class="btn-group"><button id="refreshLockedBtn" class="tdx-export-btn reset-lock-btn"><i class="fa fa-refresh"></i> 重新锁定(9:30前可用)</button><button id="refreshRealTimeBtn" class="tdx-export-btn real-time-btn"><i class="fa fa-refresh"></i> 刷新实时涨幅</button></div>
+            <div class="live-time"><div class="time-digital">--:--:--</div></div>
+        </div>
+    </div>
+
+    <!-- 一进二模式说明 -->
+    <div class="mode-panel">
+        <div class="mode-title"><i class="fa fa-filter"></i> 一进二选股模式（仅主板）</div>
+        <div class="mode-desc">
+                              </div>
+    </div>
+
+    <div class="filter-custom" id="filterBox">
+        <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center; width: 100%;">
+            <div class="filter-group">
+                <div class="filter-item">
+                    <label style="color:#ffaa66;font-weight:bold;"><i class="fa fa-check-square-o"></i> 仅主板(自动剔除300/301/688)</label>
+                </div>
+                <div class="filter-item">
+                    <label><input type="checkbox" id="filterST" checked> 剔除ST/停牌</label>
+                </div>
+                <div class="filter-item">
+                    <label><input type="checkbox" id="filterNewStock" checked> 上市&lt;60天次新剔除</label>
+                </div>
+            </div>
+            <div class="filter-group">
+                <div class="filter-item">
+                    <label><input type="checkbox" id="bidRangeEnable" checked> 竞价涨幅</label>
+                    <input type="number" id="bidMin" value="3" step="0.5" min="0" max="20" style="width:60px">
+                    <span class="range-text">~</span>
+                    <input type="number" id="bidMax" value="8" step="0.5" min="0" max="30" style="width:60px">
+                    <span>%</span>
+                </div>
+                <div class="filter-item">
+                    <label><input type="checkbox" id="mvRangeEnable" checked> 流通市值</label>
+                    <input type="number" id="mvMin" value="10" step="1" min="1" max="1000">
+                    <span class="range-text">~</span>
+                    <input type="number" id="mvMax" value="230" step="5" min="1" max="2000">
+                    <span>亿</span>
+                </div>
+                <div class="filter-item">
+                    <label><input type="checkbox" id="priceRangeEnable" checked> 股价</label>
+                    <input type="number" id="priceMin" value="2" step="1" min="0.5" max="500">
+                    <span class="range-text">~</span>
+                    <input type="number" id="priceMax" value="100" step="5" min="1" max="2000">
+                    <span>元</span>
+                </div>
+            </div>
+            <div class="filter-actions">
+                <button id="applyFilterBtn" class="tdx-export-btn" style="background:#ff5c5c;">应用筛选</button>
+                <button id="resetFilterBtn" class="tdx-export-btn reset-filter-btn"><i class="fa fa-undo"></i> 重置</button>
+                <button id="lockFilterBtn" class="tdx-export-btn lock-filter-btn">🔒 锁定</button>
+                <span class="lock-indicator" id="lockIndicator">🔒 筛选锁定</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="medal-section" id="medalArea"><div class="loading-placeholder">加载一进二智选数据...</div></div>
+    <div style="display:flex; justify-content:flex-end; margin:6px 0;">
+        <div>
+            <span style="color:#ffbcbc;">导出前</span>
+            <select id="medalExportCount" class="export-select">
+                <option value="3" selected>3只</option>
+            </select>
+            <button id="exportMedalBtn" class="tdx-export-btn"><i class="fa fa-download"></i> 导出至通达信</button>
+        </div>
+    </div>
+
+    <div class="stock-pool-panel">
+        <div class="pool-header">
+            <div class="pool-title">
+                <i class="fa fa-database"></i> 策略股票池 (一进二智选) 
+                <span id="autoAddStatusTag">🔄 自动同步前三名</span>
+                <span id="poolExpiryInfo" style="font-size:11px; margin-left:8px;"></span>
+            </div>
+            <div class="pool-buttons">
+                <button id="manualAddCurrentBtn" class="pool-btn"><i class="fa fa-plus-circle"></i> 加入当前前三入池</button>
+                <button id="clearPoolBtn" class="pool-btn"><i class="fa fa-trash-o"></i> 清空池</button>
+                <button id="exportPoolBtn" class="pool-btn"><i class="fa fa-share-square-o"></i> 导出池</button>
+            </div>
+        </div>
+        <div id="poolListContainer" class="pool-list">
+            <div class="empty-pool">暂无股票，9:30前系统自动将前三名选入池中</div>
+        </div>
+    </div>
+
+    <!-- 全部股票区域：上方放置导出按钮及统计 -->
+    <div class="flex-between">
+        <div class="stats-badge" id="stockCountBadge">符合条件: --只</div>
+        <button id="exportAllBtn" class="tdx-export-btn"><i class="fa fa-download"></i> 导出全部筛选结果至通达信</button>
+    </div>
+    <div id="allStockTableArea" class="stock-table-container"><div class="loading-placeholder"><div class="spinner"></div>加载一进二选股数据...</div></div>
+    <div class="footnote">
+        <i class="fa fa-bullhorn"></i> 
+        评分维度:竞价涨幅(35)+量能(30)+封单质量(20)+板块地位(15) | 
+        红线(竞价翻绿/量比&lt;0.3)触发后最高45分 | 
+        <strong>仅显示昨日首板股票</strong> | 
+        点击代码联动通达信
+    </div>
+</div>
+
+<script>
+    (function(){
+        // ========== 数据源说明 ==========
+        // 第一步：用涨停股池API(getTopicZTPool)获取【昨日】涨停股票，筛选lbc=1的首板
+        // 第二步：用通用行情API(clist/get)获取这些首板股票的今日详细行情数据
+        // 第三步：对今日行情数据进行一进二评分
+
+        // 获取昨日日期字符串 YYYYMMDD
+        function getYesterdayDateStr(){
+            let now = new Date();
+            // 获取北京时间
+            let bj = new Date(now.getTime() + 8*3600000 + now.getTimezoneOffset()*60000);
+            bj.setDate(bj.getDate() - 1);
+            // 跳过周末（简单处理：如果昨天是周六或周日，继续往前）
+            let day = bj.getDay();
+            if(day === 0) bj.setDate(bj.getDate() - 2); // 周日 -> 周五
+            if(day === 6) bj.setDate(bj.getDate() - 1); // 周六 -> 周五
+            let y = bj.getFullYear();
+            let m = String(bj.getMonth()+1).padStart(2,'0');
+            let d = String(bj.getDate()).padStart(2,'0');
+            return `${y}${m}${d}`;
+        }
+
+        // 涨停股池API - 获取昨日涨停股票
+        function getZTPoolUrl(dateStr){
+            return `https://push2ex.eastmoney.com/getTopicZTPool?ut=7eea3edcaed734bea9cbfc24409ed989&dpt=wz.ztzt&Pageindex=0&Pagesize=500&sort=fbt%3Aasc&date=${dateStr}&_=${Date.now()}`;
+        }
+
+        // 封板时间格式化：东财原始值如 93621 = 9:36:21, 92500 = 9:25:00
+        function formatFbt(v){
+            if(v===null||v===undefined||v===''||v==='-')return '-';
+            let s=String(v).trim();
+            if(!/^\d{1,6}$/.test(s))return s;
+            if(s==='0')return '-';
+            s=s.padStart(6,'0');
+            return s.slice(0,2)+':'+s.slice(2,4)+':'+s.slice(4,6);
+        }
+
+        // 通用行情API - 获取指定股票的详细行情
+        function getStockDetailUrl(codes){
+            // codes是股票代码数组，构建为 f12=xxx 的过滤条件
+            // 使用 secid 格式: 1.600000 (沪市) 或 0.000001 (深市)
+            let secids = codes.map(c => {
+                if(c.startsWith('6') || c.startsWith('9')) return `1.${c}`;
+                return `0.${c}`;
+            }).join(',');
+            return `https://push2dycalc.eastmoney.com/api/qt/clist/get?fs=${buildMarketFs()}&fltt=2&invt=2&fields=f2,f3,f4,f5,f6,f8,f10,f12,f14,f17,f18,f20,f21,f26,f615,f630,f100,f102,f103&fid=f3&po=1&pn=1&pz=5000&np=1&ut=c92c50e6b0fab2c17cd5e276e9a79c42`;
+        }
+
+        // 市场范围构建 - 全市场
+        function buildMarketFs(){
+            return 'm:1+t:2,m:0+t:6,m:1+t:23,m:0+t:80';
+        }
+        function getStockApiUrl(){ 
+            return `https://push2dycalc.eastmoney.com/api/qt/clist/get?fs=${buildMarketFs()}&fltt=2&invt=2&fields=f2,f3,f4,f5,f6,f8,f10,f12,f14,f17,f18,f20,f21,f26,f615,f630,f100,f102,f103&fid=f3&po=1&pn=1&pz=5000&np=1&ut=c92c50e6b0fab2c17cd5e276e9a79c42`; 
+        }
+
+        let cachedStocks=[], allRawStocks=[], isDataCached=false;
+        let yesterdayFirstBoardCodes=[]; // 存储昨日首板的股票代码列表
+        let filterSettings={ 
+            stSuspend:true, 
+            excludeNewStock:true, 
+            bidEnabled:true, bidMin:3, bidMax:8, 
+            mvEnabled:true, mvMin:10, mvMax:230, 
+            priceEnabled:true, priceMin:2, priceMax:100 
+        };
+        let isFilterLocked=false; 
+        const LOCKED_FILTER_KEY='yijiner_locked_filter_v2';
+        let stockPool=[], autoPoolLockTime=null; 
+        const STORAGE_KEY='yijiner_stock_pool_v2', LOCK_DURATION_MS=10*3600000;
+        
+        // 新增：选股结果本地存储，确保刷新后选股不变
+        const SELECTION_KEY='yijiner_selection_v1';
+        let selectionDate=''; // 记录选股日期
+        
+        // 辅助函数
+        function getListingDays(str){ 
+            if(!str)return null; 
+            let s=str.toString(); 
+            if(s.length===8){ 
+                let y=parseInt(s.substr(0,4)),m=parseInt(s.substr(4,2))-1,d=parseInt(s.substr(6,2)); 
+                return (new Date()-new Date(y,m,d))/(86400000); 
+            } 
+            return null; 
+        }
+        function isST(n){ return n.includes('ST')||n.includes('*ST'); }
+        function isSuspended(s){ return (s.f4||0)<=0||(s.f5||0)===0; }
+        
+        // 判断是否为主板股票（剔除创业板300/301和科创板688）
+        function isMainBoard(code){
+            if(!code) return false;
+            // 主板：60开头（沪市）、00开头（深市）
+            // 剔除：300/301（创业板）、688（科创板）、8/4（北交所）
+            if(code.startsWith('300') || code.startsWith('301') || code.startsWith('688') || code.startsWith('8') || code.startsWith('4')) return false;
+            return code.startsWith('60') || code.startsWith('00');
+        }
+        function getBidChange(s){ 
+            let v=(s.f615!=null && !isNaN(s.f615))?parseFloat(s.f615):parseFloat(s.f3||0); 
+            return v; 
+        }
+        function getEntityChange(s){ 
+            let o=parseFloat(s.f17||0),c=parseFloat(s.f2||0); 
+            return o===0?0:((c-o)/o)*100; 
+        }
+        
+        // 模拟量比: 基于竞价换手率映射量比阈值
+        function getSimulatedVolumeRatio(stock){ 
+            let bidTurn = 0; 
+            try{ 
+                let bv=parseFloat(stock.f5||0), mv=parseFloat(stock.f10||0), p=parseFloat(stock.f2||0); 
+                if(mv>0 && p>0 && bv>0) bidTurn = (bv * p) / (mv * 100); 
+            }catch(e){} 
+            if(bidTurn>=0.8) return 1.5; 
+            if(bidTurn>=0.5) return 1.0; 
+            if(bidTurn>=0.3) return 0.5; 
+            if(bidTurn>=0.15) return 0.3; 
+            return 0.2; 
+        }
+        function getVolumeScoreFromRatio(ratio){ 
+            if(ratio>=1.5) return 30; 
+            if(ratio>=1.0) return 25; 
+            if(ratio>=0.5) return 20; 
+            if(ratio>=0.3) return 10; 
+            return 0; 
+        }
+        function checkRedLine(bidChange, volumeRatio){ 
+            return (bidChange<0) || (volumeRatio<0.3); 
+        }
+
+        // 一进二专用评分 - 昨日首板今日竞价表现
+        function getPriceScore(bidChange, stock){ 
+            let price=stock.price, yesterdayClose=stock.rawStock?.f4;
+            let isYiZi=false;
+            if(yesterdayClose && yesterdayClose>0){ 
+                if(price/yesterdayClose>=0.995 && bidChange>=9.5) isYiZi=true; 
+            }
+            if(isYiZi) return 35;
+            if(bidChange>=9.9) return 35;
+            if(bidChange>=8) return 32;
+            if(bidChange>=6) return 28;
+            if(bidChange>=4) return 24;
+            if(bidChange>=2) return 18;
+            if(bidChange>=0) return 10;
+            return 0;
+        }
+
+        function getStrengthScore(stock, volumeRatio){ 
+            let price=stock.price, yesterdayClose=stock.rawStock?.f4; 
+            if(!yesterdayClose||yesterdayClose<=0) return 10;
+            
+            let limitUpPct= (stock.code.startsWith('688')||stock.code.startsWith('30'))?0.2:0.1;
+            let limitPrice=yesterdayClose*(1+limitUpPct);
+            let distanceToLimit=Math.max(0,(limitPrice-price)/limitPrice);
+            
+            let priceStability=12*(1-Math.min(1,distanceToLimit));
+            let momentum=Math.min(8, (volumeRatio/1.5)*8);
+            
+            return Math.min(20,Math.max(8,priceStability+momentum)); 
+        }
+        
+        function getSectorScore(stock, sectorRankMap){ 
+            let industry=stock.industry||''; 
+            if(!industry) return 5; 
+            let rankInfo=sectorRankMap.get(industry); 
+            if(!rankInfo) return 5; 
+            let rank=rankInfo.rankMap.get(stock.code)||999; 
+            let total=rankInfo.total; 
+            let mv=stock.circulationMV||0; 
+            let isTop= rank<=Math.max(1,Math.floor(total*0.1));
+            let isFront= rank<=Math.max(3,Math.floor(total*0.25));
+            
+            if(isTop && mv<100) return 15;
+            if(isTop) return 13;
+            if(isFront && mv<150) return 11;
+            if(isFront) return 9;
+            if(rank<=Math.min(6,total*0.4)) return 7;
+            return 5; 
+        }
+
+        function computeNewScore(stock, sectorRankMap){
+            let bidChange=stock.bidChange;
+            let volRatio=getSimulatedVolumeRatio(stock.rawStock);
+            let priceScore=getPriceScore(bidChange, stock);
+            let volumeScore=getVolumeScoreFromRatio(volRatio);
+            let strengthScore=getStrengthScore(stock, volRatio);
+            let sectorScore=getSectorScore(stock, sectorRankMap);
+            let total=priceScore+volumeScore+strengthScore+sectorScore;
+            let redLineTrigger=checkRedLine(bidChange, volRatio);
+            if(redLineTrigger) total=Math.min(total,45);
+            total=Math.min(100,Math.max(0,total));
+            let confidence= total>=80?88: total>=70?78: total>=60?70: total>=50?62: total>=40?52:45;
+            return { total:Math.round(total), confidence:Math.round(confidence), redFlag:redLineTrigger };
+        }
+
+        function buildSectorRankMap(stocksArr){
+            let sectorMap=new Map();
+            stocksArr.forEach(s=>{ 
+                let ind=s.industry||''; 
+                if(ind){ 
+                    if(!sectorMap.has(ind)) sectorMap.set(ind,[]); 
+                    sectorMap.get(ind).push({code:s.code,bidChange:s.bidChange}); 
+                } 
+            });
+            let rankMap=new Map();
+            for(let [ind,list] of sectorMap.entries()){ 
+                list.sort((a,b)=>b.bidChange-a.bidChange); 
+                let rmap=new Map(); 
+                list.forEach((item,idx)=>rmap.set(item.code,idx+1)); 
+                rankMap.set(ind,{rankMap:rmap,total:list.length}); 
+            }
+            return rankMap;
+        }
+
+        function applyNewFilters(stockList){ 
+            return stockList.filter(item=>{ 
+                let raw=item.rawStock; 
+                // 强制只保留主板（剔除300/301/688）
+                if(!isMainBoard(item.code)) return false;
+                if(filterSettings.stSuspend && (isST(item.name)||isSuspended(raw))) return false; 
+                if(filterSettings.excludeNewStock && raw && raw.f26){ 
+                    let days=getListingDays(raw.f26); 
+                    if(days!==null && days<60) return false; 
+                }
+                let bid=item.bidChange; 
+                if(filterSettings.bidEnabled && (bid<filterSettings.bidMin || bid>=filterSettings.bidMax)) return false; 
+                let mv=item.circulationMV; 
+                if(filterSettings.mvEnabled && (mv<filterSettings.mvMin || mv>filterSettings.mvMax)) return false; 
+                let price=item.price; 
+                if(filterSettings.priceEnabled && (price<filterSettings.priceMin || price>filterSettings.priceMax)) return false; 
+                return true; 
+            }); 
+        }
+
+        function processAllStocks(rawStocks){
+            let baseList=rawStocks.map(stock=>{
+                let bidChange=getBidChange(stock);
+                let realChange=parseFloat(stock.f3||0);
+                let circulationMV=parseFloat(stock.f21||0)/100000000;
+                let price=parseFloat(stock.f2||0);
+                let warnType=parseInt(stock.f630||0);
+                let industry=stock.f100||'-';
+                let concept=stock.f103||'-';
+                return { 
+                    code:stock.f12, 
+                    name:stock.f14, 
+                    bidChange, 
+                    realChange, 
+                    circulationMV, 
+                    price, 
+                    warnType, 
+                    industry, 
+                    concept, 
+                    rawStock:stock, 
+                    entityChange:getEntityChange(stock)
+                };
+            });
+            
+            let sectorRankMap=buildSectorRankMap(baseList);
+            let enriched=baseList.map(stk=>{ 
+                let {total,confidence}=computeNewScore(stk, sectorRankMap); 
+                stk.probability=total; 
+                stk.confidence=confidence; 
+                return stk; 
+            });
+            enriched.sort((a,b)=>b.probability - a.probability);
+            return applyNewFilters(enriched);
+        }
+
+        // ========== 核心数据获取流程 ==========
+        // 第一步：从涨停股池API获取昨日首板股票代码
+        async function fetchYesterdayFirstBoardCodes(){
+            let dateStr = getYesterdayDateStr();
+            console.log('查询昨日涨停数据, 日期:', dateStr);
+            
+            let resp = await fetch(getZTPoolUrl(dateStr));
+            let json = await resp.json();
+            
+            if(!json.data || !json.data.pool || json.data.pool.length === 0){
+                console.warn('昨日涨停股池为空, 日期:', dateStr);
+                return [];
+            }
+            
+            let pool = json.data.pool;
+            console.log(`昨日涨停共${pool.length}只`);
+            
+            // 筛选连板数 lbc === 1 的首板股票，且只保留主板（剔除300/301/688），剔除昨日一字板
+            let firstBoardList = pool.filter(item => {
+                let lbc = parseInt(item.lbc) || 0;
+                // 只保留连板数=1且是主板的股票
+                if (!(lbc === 1 && isMainBoard(item.c) && !isST(item.n))) return false;
+                // 剔除昨日一字板：首次封板时间早于或等于9:25视为一字板
+                let fbt = item.fbt || '';
+                let fbtNum = parseInt(fbt) || 0;
+                // fbt格式如 92459 表示9:24:59，92500表示9:25:00
+                // 早于或等于9:25:00（即fbt <= 92500）视为一字板，剔除
+                if (fbtNum > 0 && fbtNum <= 92500) {
+                    console.log(`剔除一字板: ${item.c} ${item.n}, 首次封板时间: ${fbt}`);
+                    return false;
+                }
+                return true;
+            });
+            
+            console.log(`昨日首板(主板)共${firstBoardList.length}只:`, firstBoardList.map(i => `${i.c} ${i.n}`));
+            
+            // 返回股票代码列表
+            return firstBoardList.map(item => ({
+                code: item.c,
+                name: item.n,
+                lbc: item.lbc,
+                fund: item.fund,       // 封板资金
+                fbt: item.fbt,         // 首次封板时间
+                zbc: item.zbc,         // 炸板次数
+                hybk: item.hybk        // 行业板块
+            }));
+        }
+
+        // 第二步：获取首板股票的今日行情数据
+        async function fetchTodayQuoteForCodes(firstBoardList){
+            if(!firstBoardList.length) return [];
+            
+            let codes = firstBoardList.map(i => i.code);
+            console.log('获取今日行情, 股票数:', codes.length);
+            
+            // 获取全市场行情，然后筛选出首板股票
+            let resp = await fetch(getStockApiUrl());
+            let json = await resp.json();
+            
+            if(json.rc !== 0 || !json.data?.diff){
+                throw new Error('行情数据异常');
+            }
+            
+            let allStocks = json.data.diff;
+            
+            // 从全量行情中筛选出昨日首板的股票
+            let codeSet = new Set(codes);
+            let matchedStocks = allStocks.filter(s => codeSet.has(s.f12));
+            
+            console.log(`匹配到${matchedStocks.length}只昨日首板今日行情`);
+            
+            // 合并昨日涨停信息到今日行情数据中
+            let codeNameMap = {};
+            firstBoardList.forEach(fb => { codeNameMap[fb.code] = fb; });
+            
+            return matchedStocks.map(s => {
+                let fbInfo = codeNameMap[s.f12] || {};
+                s._yesterdayFirstBoard = true;
+                s._yesterdayFund = fbInfo.fund || 0;    // 昨日封板资金
+                s._yesterdayFbt = formatFbt(fbInfo.fbt);   // 昨日封板时间(格式化为HH:MM:SS)
+                s._yesterdayZbc = fbInfo.zbc || 0;       // 昨日炸板次数
+                return s;
+            });
+        }
+
+        // 主数据获取流程
+        async function fetchAndCache(){
+            let loadingEl = document.getElementById('allStockTableArea');
+            try{ 
+                loadingEl.innerHTML='<div class="loading-placeholder"><div class="spinner"></div>第一步：获取昨日涨停股池...</div>';
+                
+                // 第一步：获取昨日首板代码
+                let firstBoardList = await fetchYesterdayFirstBoardCodes();
+                
+                if(firstBoardList.length === 0){
+                    loadingEl.innerHTML = '<div class="empty-state" style="text-align:center;padding:40px;color:#888;"><i class="fa fa-info-circle" style="font-size:32px;color:#ff8866;margin-bottom:10px;display:block;"></i>昨日没有首板涨停股票<br><span style="font-size:12px;color:#666;">可能昨日市场无首板涨停，或非交易日</span></div>';
+                    document.getElementById('medalArea').innerHTML = '<div class="empty-state" style="text-align:center;padding:40px;color:#888;">昨日无首板涨停</div>';
+                    document.getElementById('stockCountBadge').innerHTML = '昨日首板: 0只';
+                    cachedStocks = [];
+                    allRawStocks = [];
+                    isDataCached = true;
+                    return;
+                }
+                
+                loadingEl.innerHTML='<div class="loading-placeholder"><div class="spinner"></div>第二步：获取今日行情数据（' + firstBoardList.length + '只首板）...</div>';
+                
+                // 第二步：获取今日行情
+                allRawStocks = await fetchTodayQuoteForCodes(firstBoardList);
+                
+                if(allRawStocks.length === 0){
+                    loadingEl.innerHTML = '<div class="empty-state" style="text-align:center;padding:40px;color:#888;"><i class="fa fa-exclamation-triangle" style="font-size:32px;color:#ffaa00;margin-bottom:10px;display:block;"></i>未能匹配到今日行情数据<br><span style="font-size:12px;color:#666;">昨日首板股票在今日行情中未找到，可能股票代码有变更</span></div>';
+                    cachedStocks = [];
+                    isDataCached = true;
+                    return;
+                }
+                
+                loadingEl.innerHTML='<div class="loading-placeholder"><div class="spinner"></div>第三步：一进二评分计算...</div>';
+                
+                // 第三步：评分
+                cachedStocks = processAllStocks(allRawStocks); 
+                isDataCached=true; 
+                
+                // 保存选股结果到本地（按日期）
+                saveSelectionToStorage();
+                
+                // 自动同步股票池
+                autoAddTask();
+                
+                renderAll(); 
+                showToast(`✅ 一进二选股完成，昨日首板${firstBoardList.length}只，今日匹配${allRawStocks.length}只，筛选后${cachedStocks.length}只`,'success');
+            } catch(e){ 
+                console.error('数据获取失败:', e);
+                loadingEl.innerHTML = `<div class="empty-state" style="text-align:center;padding:40px;color:#ff6666;"><i class="fa fa-exclamation-circle" style="font-size:32px;margin-bottom:10px;display:block;"></i>数据获取失败<br><span style="font-size:12px;color:#999;">${e.message}</span><br><button onclick="fetchAndCache()" style="margin-top:10px;padding:6px 16px;background:#ff5c5c;border:none;color:white;border-radius:20px;cursor:pointer;">重试</button></div>`;
+                showToast('❌ 数据获取失败: ' + e.message,'error'); 
+            }
+        }
+        
+        function updateRealTimeOnly(){ 
+            if(!isDataCached){ fetchAndCache(); return; } 
+            fetch(getStockApiUrl()).then(r=>r.json()).then(json=>{ 
+                if(json.data?.diff) {
+                    json.data.diff.forEach(s=>{ 
+                        let it=cachedStocks.find(x=>x.code===s.f12); 
+                        if(it){ 
+                            it.realChange=parseFloat(s.f3||0); 
+                            it.entityChange=getEntityChange(s); 
+                        } 
+                    }); 
+                }
+                renderAll(); 
+                showToast('实时涨幅已更新','success'); 
+            }).catch(()=>showToast('更新失败','error')); 
+        }
+        
+        function reLockData(){ 
+            // 清除已保存的选股结果，强制重新选股
+            clearSelectionStorage();
+            isDataCached=false; 
+            cachedStocks=[]; 
+            allRawStocks=[]; 
+            yesterdayFirstBoardCodes=[]; 
+            fetchAndCache(); 
+        }
+        
+        function exportStocks(count){ 
+            let list=cachedStocks.slice(0,count); 
+            if(!list.length){ showToast('无数据','error'); return; } 
+            let imp=''; 
+            list.forEach(it=>{ 
+                let m=it.code.startsWith('6')?'1':(it.code.startsWith('4')||it.code.startsWith('8'))?'2':'0'; 
+                imp+=`${m}#${it.code}|`; 
+            }); 
+            window.location.href=`http://www.treeid/AddToBlock_${imp.slice(0,-1)}`; 
+        }
+        
+        window.linkToSoftware=function(code){ 
+            if(!code)return; 
+            let iframe=document.createElement('iframe'); 
+            iframe.style.display='none'; 
+            iframe.src=`http://www.treeid/code_${code}`; 
+            document.body.appendChild(iframe); 
+            setTimeout(()=>document.body.removeChild(iframe),1000); 
+            showToast(`联动通达信 ${code}`,'success'); 
+        };
+        
+        function renderMedalArea() {
+            let container = document.getElementById('medalArea');
+            if (!cachedStocks.length) { 
+                container.innerHTML = '<div class="empty-state" style="text-align:center;padding:40px;color:#888;"><i class="fa fa-info-circle" style="font-size:32px;color:#ff8866;margin-bottom:10px;display:block;"></i>暂无符合条件的昨日首板股票<br><span style="font-size:12px;color:#666;">请检查是否有昨日首板股票，或调整筛选条件</span></div>'; 
+                return; 
+            }
+            let tops = cachedStocks.slice(0, 3);
+            let rankNames = ['🏅 金牌', '🥈 银牌', '🥉 铜牌'];
+            let html = '';
+            tops.forEach((item, idx) => { 
+                let realCls = item.realChange < item.bidChange ? 'green-real' : ''; 
+                let yfFbt = item.rawStock?._yesterdayFbt || '-';
+                let yfZbc = item.rawStock?._yesterdayZbc || 0;
+                html += `<div class="medal-card" onclick="linkToSoftware('${item.code}')">
+                    <div class="medal-rank">${rankNames[idx]}</div>
+                    <div class="medal-name-big">${item.name}</div>
+                    <div class="medal-code">${item.code}</div>
+                    <div style="margin:4px 0;"><span class="yesterday-first">📈 昨日首板</span></div>
+                    <div class="medal-prob-big">${item.probability}分</div>
+                    <div class="medal-detail">
+                        <span>竞涨幅${item.bidChange>0?'+':''}${item.bidChange.toFixed(2)}%</span>
+                        <span>可信${item.confidence}%</span>
+                        <span>昨封板${formatFbt(yfFbt)}</span>
+                    </div>
+                    <div class="medal-real-chg ${realCls}">实时涨幅${item.realChange>0?'+':''}${item.realChange.toFixed(2)}%</div>
+                </div>`; 
+            });
+            container.innerHTML = html;
+            document.getElementById('stockCountBadge').innerHTML = `昨日首板一进二候选: ${cachedStocks.length}只`;
+        }
+        
+        function renderAllStockTable() {
+            let container = document.getElementById('allStockTableArea');
+            if (!isDataCached || !cachedStocks.length) { 
+                container.innerHTML = '<div class="empty-state" style="text-align:center;padding:40px;color:#888;"><i class="fa fa-filter" style="font-size:32px;color:#ff8866;margin-bottom:10px;display:block;"></i>暂无符合条件的昨日首板股票<br><span style="font-size:12px;color:#666;">当前筛选条件下没有昨日首板股票</span></div>'; 
+                return; 
+            }
+            let html = `<table class="stock-table"><thead><tr><th>排名</th><th>代码</th><th>名称</th><th>昨日状态</th><th>昨封板时间</th><th>昨炸板</th><th>竞价涨幅</th><th>实时涨幅</th><th>实体涨幅</th><th>流通市值(亿)</th><th>行业</th><th>概念</th><th>综合评分</th></tr></thead><tbody>`;
+            cachedStocks.forEach((item, idx) => { 
+                let rc = item.realChange < item.bidChange ? 'real-green' : (item.realChange > 0 ? 'real-red' : '');
+                let erc = item.entityChange >= 0 ? 'red' : 'green';
+                let concept = item.concept || '-';
+                let yfFbt = item.rawStock?._yesterdayFbt || '-';
+                let yfZbc = item.rawStock?._yesterdayZbc || 0;
+                html += `<tr onclick="linkToSoftware('${item.code}')" style="cursor: pointer;">
+                    <td>${idx+1}</td>
+                    <td class="code-click">${item.code}</td>
+                    <td>${item.name}</td>
+                    <td><span class="yesterday-first">昨日首板</span></td>
+                    <td style="color:#ffcc88;">${formatFbt(yfFbt)}</td>
+                    <td style="color:${yfZbc>0?'#ff6666':'#88ff88'};">${yfZbc}次</td>
+                    <td class="${item.bidChange>=0?'up':'down'}">${item.bidChange>0?'+':''}${item.bidChange.toFixed(2)}%</td>
+                    <td class="${rc}">${item.realChange>0?'+':''}${item.realChange.toFixed(2)}%</td>
+                    <td class="${erc}">${item.entityChange>0?'+':''}${item.entityChange.toFixed(2)}%</td>
+                    <td>${item.circulationMV.toFixed(2)}</td>
+                    <td>${item.industry||'-'}</td>
+                    <td class="concept-cell" title="${concept}">${concept.substring(0,12)}${concept.length>12?'...':''}</td>
+                    <td class="score-cell" style="font-weight:bold;color:${item.probability>=70?'#ff6666':item.probability>=50?'#ffaa66':'#ffcc88'}">${item.probability}</td>
+                </tr>`;
+            });
+            html += `</tbody></table>`;
+            container.innerHTML = html;
+        }
+        
+        function renderAll(){ renderMedalArea(); renderAllStockTable(); }
+        
+        function readFilterFromDOM(){ 
+            filterSettings={ 
+                stSuspend:document.getElementById('filterST').checked, 
+                excludeNewStock:document.getElementById('filterNewStock').checked, 
+                bidEnabled:document.getElementById('bidRangeEnable').checked, 
+                bidMin:parseFloat(document.getElementById('bidMin').value)||0, 
+                bidMax:parseFloat(document.getElementById('bidMax').value)||20, 
+                mvEnabled:document.getElementById('mvRangeEnable').checked, 
+                mvMin:parseFloat(document.getElementById('mvMin').value)||5, 
+                mvMax:parseFloat(document.getElementById('mvMax').value)||300, 
+                priceEnabled:document.getElementById('priceRangeEnable').checked, 
+                priceMin:parseFloat(document.getElementById('priceMin').value)||2, 
+                priceMax:parseFloat(document.getElementById('priceMax').value)||100 
+            }; 
+        }
+        
+        function updateFilterInputsFromSettings(s){ 
+            document.getElementById('filterST').checked=s.stSuspend; 
+            document.getElementById('filterNewStock').checked=s.excludeNewStock; 
+            document.getElementById('bidRangeEnable').checked=s.bidEnabled; 
+            document.getElementById('bidMin').value=s.bidMin; 
+            document.getElementById('bidMax').value=s.bidMax; 
+            document.getElementById('mvRangeEnable').checked=s.mvEnabled; 
+            document.getElementById('mvMin').value=s.mvMin; 
+            document.getElementById('mvMax').value=s.mvMax; 
+            document.getElementById('priceRangeEnable').checked=s.priceEnabled; 
+            document.getElementById('priceMin').value=s.priceMin; 
+            document.getElementById('priceMax').value=s.priceMax; 
+        }
+        
+        function updateFilterLockUI(){ 
+            let box=document.getElementById('filterBox'),btn=document.getElementById('lockFilterBtn'),ind=document.getElementById('lockIndicator'),applyBtn=document.getElementById('applyFilterBtn'),resetBtn=document.getElementById('resetFilterBtn'); 
+            if(isFilterLocked){ 
+                box.classList.add('filter-locked'); 
+                btn.classList.add('locked'); 
+                btn.innerHTML='🔓 解锁'; 
+                ind.style.display='inline-block'; 
+                if(applyBtn) applyBtn.disabled=true; 
+                if(resetBtn) resetBtn.disabled=true; 
+            }else{ 
+                box.classList.remove('filter-locked'); 
+                btn.classList.remove('locked'); 
+                btn.innerHTML='🔒 锁定'; 
+                ind.style.display='none'; 
+                if(applyBtn) applyBtn.disabled=false; 
+                if(resetBtn) resetBtn.disabled=false; 
+            } 
+        }
+        
+        function saveLockedFilter(s){ localStorage.setItem(LOCKED_FILTER_KEY,JSON.stringify({locked:true,settings:s})); }
+        function clearLockedFilter(){ localStorage.removeItem(LOCKED_FILTER_KEY); }
+        
+        function loadLockedFilter(){ 
+            try{ 
+                let d=localStorage.getItem(LOCKED_FILTER_KEY); 
+                if(d){ 
+                    let p=JSON.parse(d); 
+                    if(p.locked&&p.settings) return p; 
+                } 
+            }catch(e){} 
+            return null; 
+        }
+        
+        function toggleFilterLock(){ 
+            if(isFilterLocked){ 
+                isFilterLocked=false; 
+                clearLockedFilter(); 
+                updateFilterLockUI(); 
+                showToast('🔓 筛选已解锁','success'); 
+            }else{ 
+                readFilterFromDOM(); 
+                saveLockedFilter(filterSettings); 
+                isFilterLocked=true; 
+                updateFilterLockUI(); 
+                showToast('🔒 筛选锁定','success'); 
+            } 
+        }
+        
+        function initLockState(){ 
+            let lockedData=loadLockedFilter(); 
+            if(lockedData&&lockedData.settings){ 
+                isFilterLocked=true; 
+                filterSettings={...lockedData.settings}; 
+                updateFilterInputsFromSettings(filterSettings); 
+                updateFilterLockUI(); 
+            }else{ 
+                isFilterLocked=false; 
+                updateFilterInputsFromSettings(filterSettings); 
+                updateFilterLockUI(); 
+            } 
+        }
+        
+        function applyCustomFilter(){ 
+            if(isFilterLocked){ showToast('🔒 已锁定,请先解锁','error'); return; } 
+            readFilterFromDOM(); 
+            if(isDataCached&&allRawStocks.length){ 
+                cachedStocks=processAllStocks(allRawStocks); 
+                renderAll(); 
+                showToast('筛选已应用(一进二模式)','success'); 
+            }else fetchAndCache(); 
+        }
+        
+        function resetFilterToDefault(){ 
+            if(isFilterLocked){ showToast('锁定状态无法重置','error'); return; } 
+            let def={ 
+                stSuspend:true, 
+                excludeNewStock:true, 
+                bidEnabled:true, bidMin:3, bidMax:8, 
+                mvEnabled:true, mvMin:10, mvMax:230, 
+                priceEnabled:true, priceMin:2, priceMax:100 
+            }; 
+            filterSettings={...def}; 
+            updateFilterInputsFromSettings(filterSettings); 
+            if(isDataCached&&allRawStocks.length){ 
+                cachedStocks=processAllStocks(allRawStocks); 
+                renderAll(); 
+            } 
+            showToast('重置一进二默认筛选','success'); 
+        }
+        
+        function loadPoolFromStorage(){ 
+            try{ 
+                let r=localStorage.getItem(STORAGE_KEY); 
+                if(r){ 
+                    let d=JSON.parse(r); 
+                    if(d.autoPoolLockTime && Date.now()-d.autoPoolLockTime>LOCK_DURATION_MS) return {stocks:[],autoPoolLockTime:null}; 
+                    return {stocks:d.stocks||[],autoPoolLockTime:d.autoPoolLockTime||null}; 
+                } 
+            }catch(e){} 
+            return {stocks:[],autoPoolLockTime:null}; 
+        }
+        
+        function savePoolToStorage(){ 
+            localStorage.setItem(STORAGE_KEY,JSON.stringify({stocks:stockPool,autoPoolLockTime})); 
+        }
+        
+        // 新增：保存选股结果（按日期）
+        function saveSelectionToStorage(){
+            let today = new Date().toISOString().split('T')[0]; // YYYY-MM-DD
+            selectionDate = today;
+            let data = {
+                date: today,
+                stocks: cachedStocks,
+                timestamp: Date.now()
+            };
+            localStorage.setItem(SELECTION_KEY, JSON.stringify(data));
+            console.log(`选股结果已保存: ${today}, 共${cachedStocks.length}只`);
+        }
+        
+        // 新增：加载选股结果（如果是今天）
+        function loadSelectionFromStorage(){
+            try{
+                let r = localStorage.getItem(SELECTION_KEY);
+                if(r){
+                    let d = JSON.parse(r);
+                    let today = new Date().toISOString().split('T')[0];
+                    // 只加载今天的选股结果
+                    if(d.date === today && d.stocks && d.stocks.length > 0){
+                        cachedStocks = d.stocks;
+                        isDataCached = true;
+                        selectionDate = today;
+                        console.log(`加载今日选股结果: ${today}, 共${cachedStocks.length}只`);
+                        return true;
+                    }
+                }
+            }catch(e){ console.error('加载选股结果失败:', e); }
+            return false;
+        }
+        
+        // 新增：清除选股结果
+        function clearSelectionStorage(){
+            localStorage.removeItem(SELECTION_KEY);
+            console.log('选股结果已清除');
+        }
+        
+        function renderStockPool(){ 
+            let c=document.getElementById('poolListContainer'); 
+            if(!stockPool.length){ 
+                c.innerHTML='<div class="empty-pool">暂无股票，系统自动将前三名选入池中</div>'; 
+                return; 
+            } 
+            let h=''; 
+            stockPool.forEach(item=>{ 
+                h+=`<div class="pool-item"><div><div>${item.name}</div><div class="pool-stock-code" onclick="linkToSoftware('${item.code}')">${item.code}</div><div style="font-size:10px;">📅 ${item.addTime}</div></div><button class="del-single" data-code="${item.code}">移除</button></div>`; 
+            }); 
+            c.innerHTML=h; 
+            document.querySelectorAll('.del-single').forEach(b=>{ 
+                b.onclick=()=>{ 
+                    stockPool=stockPool.filter(s=>s.code!==b.dataset.code); 
+                    savePoolToStorage(); 
+                    renderStockPool(); 
+                }; 
+            }); 
+        }
+        
+        function addStocksToPool(stks){ 
+            stks.forEach(s=>{ 
+                if(!stockPool.some(x=>x.code===s.code)) 
+                    stockPool.push({code:s.code,name:s.name,addTime:new Date().toLocaleTimeString()}); 
+            }); 
+            savePoolToStorage(); 
+            renderStockPool(); 
+        }
+        
+        function manualAddCurrentTop3(){ 
+            if(cachedStocks.length) addStocksToPool(cachedStocks.slice(0,3)); 
+            else showToast('无数据','error'); 
+        }
+        
+        function autoAddTask(){ 
+            // 如果没有选股结果，不操作
+            if(!cachedStocks.length) return;
+            
+            let top3 = cachedStocks.slice(0,3);
+            let top3Codes = top3.map(s => s.code);
+            let poolCodes = stockPool.map(s => s.code);
+            
+            // 检查池里的股票是否和上面的前3名一致
+            let isSame = top3Codes.length === poolCodes.length && 
+                         top3Codes.every(code => poolCodes.includes(code));
+            
+            // 如果池空或不一致，自动替换为最新的前3名
+            if(!stockPool.length || !isSame){
+                // 清空池，重新加入前3名
+                stockPool = [];
+                top3.forEach(s => {
+                    stockPool.push({
+                        code: s.code,
+                        name: s.name,
+                        addTime: new Date().toLocaleTimeString()
+                    });
+                });
+                autoPoolLockTime = Date.now();
+                savePoolToStorage();
+                renderStockPool();
+                console.log('自动更新股票池:', top3Codes);
+            }
+        }
+        
+        function clearPool(){ 
+            stockPool=[]; 
+            autoPoolLockTime=null; 
+            savePoolToStorage(); 
+            renderStockPool(); 
+        }
+        
+        function exportPoolToTdx(){ 
+            if(!stockPool.length){showToast('池空','error');return;} 
+            let imp=''; 
+            stockPool.forEach(i=>{ 
+                let m=i.code.startsWith('6')?'1':'0'; 
+                imp+=`${m}#${i.code}|`; 
+            }); 
+            window.location.href=`http://www.treeid/AddToBlock_${imp.slice(0,-1)}`; 
+        }
+        
+        function showToast(msg, type='success'){ 
+            let d=document.createElement('div'); 
+            d.className='toast-msg'; 
+            d.innerHTML=msg; 
+            if(type === 'error') d.style.background = '#ff3333';
+            if(type === 'warning') d.style.background = '#ff8800';
+            document.body.appendChild(d); 
+            setTimeout(()=>d.remove(),3000); 
+        }
+        
+        function updateBeijingTime(){ 
+            let now=new Date(); 
+            let bj=new Date(now.getTime()+8*3600000+now.getTimezoneOffset()*60000); 
+            document.querySelector('.time-digital').textContent=bj.toLocaleTimeString('zh-CN',{hour12:false}); 
+            document.getElementById('refreshLockedBtn').disabled=!(bj.getHours()<9||(bj.getHours()===9&&bj.getMinutes()<30)); 
+        }
+        
+        function init(){ 
+            let poolData=loadPoolFromStorage(); 
+            stockPool=poolData.stocks; 
+            autoPoolLockTime=poolData.autoPoolLockTime; 
+            renderStockPool(); 
+            initLockState(); 
+            document.getElementById('refreshLockedBtn').onclick=reLockData; 
+            document.getElementById('refreshRealTimeBtn').onclick=updateRealTimeOnly; 
+            document.getElementById('applyFilterBtn').onclick=applyCustomFilter; 
+            document.getElementById('resetFilterBtn').onclick=resetFilterToDefault; 
+            document.getElementById('lockFilterBtn').onclick=toggleFilterLock; 
+            document.getElementById('exportMedalBtn').onclick=()=>exportStocks(parseInt(document.getElementById('medalExportCount').value)); 
+            document.getElementById('exportAllBtn').onclick=()=>exportStocks(cachedStocks.length); 
+            document.getElementById('manualAddCurrentBtn').onclick=manualAddCurrentTop3; 
+            document.getElementById('clearPoolBtn').onclick=clearPool; 
+            document.getElementById('exportPoolBtn').onclick=exportPoolToTdx; 
+            
+            // 修改：优先加载已保存的今日选股结果
+            let hasSavedSelection = loadSelectionFromStorage();
+            if(hasSavedSelection){
+                // 有保存的选股结果，直接显示
+                renderAll();
+                // 自动同步股票池
+                autoAddTask();
+                showToast(`📂 已加载今日选股结果，共${cachedStocks.length}只`, 'success');
+                // 同时更新实时涨幅
+                updateRealTimeOnly();
+            } else {
+                // 没有保存的结果，重新获取
+                fetchAndCache(); 
+            }
+            
+            setInterval(updateBeijingTime,1000); 
+            setInterval(autoAddTask,20000); 
+        }
+        
+        window.addEventListener('DOMContentLoaded', init);
+    })();
+</script>
+<script>
+/* 手机端栏目折叠：模式说明 / 筛选条件 / 股票池 可收起 */
+(function(){
+    "use strict";
+    var KEY = 'jz_zj_collapse_v1';
+    var SECTIONS = [
+        {sel:'.mode-panel',       key:'mode',   label:'选股模式说明'},
+        {sel:'#filterBox',        key:'filter', label:'筛选条件（ST / 市值 / 竞价涨幅…）'},
+        {sel:'.stock-pool-panel', key:'pool',   label:'策略股票池（一进二智选）'}
+    ];
+    function readStore(){ try{ return JSON.parse(localStorage.getItem(KEY)) || {}; } catch(e){ return {}; } }
+    function writeStore(o){ try{ localStorage.setItem(KEY, JSON.stringify(o)); } catch(e){} }
+
+    function build(){
+        var saved = readStore();
+        var isMobile = (window.innerWidth || document.documentElement.clientWidth) <= 768;
+
+        SECTIONS.forEach(function(cfg){
+            var target = document.querySelector(cfg.sel);
+            if(!target || target.getAttribute('data-collapse-init')) return;
+            target.setAttribute('data-collapse-init','1');
+
+            var head = document.createElement('div');
+            head.className = 'collapse-head';
+            head.setAttribute('role','button');
+            head.setAttribute('tabindex','0');
+            head.innerHTML = '<div class="ch-label"><i class="fa fa-chevron-circle-down"></i><span>' + cfg.label + '</span></div><div class="ch-tog">展开</div>';
+
+            var collapsed = (cfg.key in saved) ? !!saved[cfg.key] : isMobile;
+
+            function apply(c, persist){
+                if(c){
+                    target.classList.add('panel-hidden');
+                    head.classList.add('is-collapsed');
+                    head.querySelector('.ch-tog').textContent = '展开';
+                }else{
+                    target.classList.remove('panel-hidden');
+                    head.classList.remove('is-collapsed');
+                    head.querySelector('.ch-tog').textContent = '收起';
+                }
+                if(persist){ saved[cfg.key] = c; writeStore(saved); }
+            }
+
+            head.addEventListener('click', function(){ apply(!target.classList.contains('panel-hidden'), true); });
+            head.addEventListener('keydown', function(e){ if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); apply(!target.classList.contains('panel-hidden'), true); } });
+
+            target.parentNode.insertBefore(head, target);
+            apply(collapsed, false);
+        });
+    }
+
+    if(document.readyState === 'loading'){ document.addEventListener('DOMContentLoaded', build); }
+    else { build(); }
+})();
+</script>
+</body>
+</html>
